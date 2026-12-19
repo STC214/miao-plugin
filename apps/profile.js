@@ -4,6 +4,7 @@ import ProfileDetail from './profile/ProfileDetail.js'
 import ProfileStat from './profile/ProfileStat.js'
 import ProfileList from './profile/ProfileList.js'
 import ProfileGrow from './profile/ProfileGrow.js'
+import CharacterList from './profile/CharacterList.js'
 import { uploadCharacterImg, delProfileImg, profileImgList } from './character/ImgUpload.js'
 import { enemyLv } from './profile/ProfileUtils.js'
 import { groupRank, resetRank, refreshRank, manageRank } from './profile/ProfileRank.js'
@@ -86,8 +87,8 @@ app.reg({
   profileStat: {
     name: '面板练度统计',
     fn: ProfileStat.stat,
-    rule: /^#(星铁|原神)?(面板|喵喵)?练度统计$/,
-    yzRule: /^#*(我的)*(风|岩|雷|草|水|火|冰)*(武器|角色|练度|五|四|5|4|星)+(汇总|统计|列表)(force|五|四|5|4|星)*[ |0-9]*$/,
+    rule: /^#(星铁|原神)?(面板|喵喵)?练度统计(?:\s+[\s\S]*)?$/,
+    yzRule: /^(?:#*(?:我的)*(?:风|岩|雷|草|水|火|冰)*(?:武器|角色|练度|五|四|5|4|星)+(?:汇总|统计|列表)(?:force|五|四|5|4|星)*[ |0-9]*|#(?:原神)?(?:角色列表|练度(?:统计|汇总|列表))\s+[\s\S]+)$/,
     yzCheck: () => Cfg.get('profileStat', false)
   },
 
@@ -103,6 +104,20 @@ app.reg({
     name: '天赋统计',
     fn: ProfileStat.stat,
     rule: /^#*(我的)?(今日|今天|明日|明天|周.*)?([五四54]星)?(技能|天赋)+(汇总|统计|列表)?[ |0-9]*$/
+  },
+
+  characterFilterHelp: {
+    name: '角色筛选帮助',
+    fn: CharacterList.help,
+    rule: /^#(?:原神|喵喵)?角色筛选(?:帮助|说明)$/
+  },
+
+  characterFilter: {
+    name: '角色筛选列表',
+    fn: CharacterList.render,
+    rule: /^#喵喵角色\s+[\s\S]+$/,
+    yzRule: /^#(?:原神)?角色\s+[\s\S]+$/,
+    yzCheck: () => Cfg.get('avatarList', false)
   },
 
   avatarList: {

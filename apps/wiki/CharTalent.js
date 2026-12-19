@@ -9,7 +9,7 @@ const CharTalent = {
     }
     let detail = JSON.parse(JSON.stringify(char.getDetail()))
     if (char.game === 'sr') {
-      lodash.forEach(['cons', 'talent', 'treeData'], (key) => {
+      lodash.forEach(['cons', 'exCons', 'talent', 'treeData'], (key) => {
         lodash.forEach(detail[key], (ds, idx) => {
           if (ds.desc) {
             if (key === 'talent' && ds.desc.split) {
@@ -26,6 +26,8 @@ const CharTalent = {
     return await Common.render('wiki/character-talent', {
       saveId: `${mode}-${char.id}`,
       ...char.getData(),
+      // 加强版角色展示原角色名，不暴露Pro
+      name: char.displayName,
       game: char.game,
       detail,
       imgs: char.getImgs(),
