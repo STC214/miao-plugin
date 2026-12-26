@@ -4,6 +4,8 @@ import ProfileDetail from './profile/ProfileDetail.js'
 import ProfileStat from './profile/ProfileStat.js'
 import ProfileList from './profile/ProfileList.js'
 import ProfileGrow from './profile/ProfileGrow.js'
+import CharacterList from './profile/CharacterList.js'
+import ArtifactSnapshot from './profile/ArtifactSnapshot.js'
 import { uploadCharacterImg, delProfileImg, profileImgList } from './character/ImgUpload.js'
 import { enemyLv } from './profile/ProfileUtils.js'
 import { groupRank, resetRank, refreshRank, manageRank } from './profile/ProfileRank.js'
@@ -20,6 +22,41 @@ app.reg({
     desc: '查看当前已获取面板数据的角色列表',
     fn: ProfileList.render,
     rule: /^#(星铁|原神)?(面板角色|角色面板|面板)(列表)?\s*(\d{9,10})?$/
+  },
+
+  artifactSnapshotList: {
+    name: '装备快照列表',
+    desc: '查看当前UID已保存的装备/配装快照列表',
+    fn: ArtifactSnapshot.list,
+    rule: /^#(?:原神)?(?:(?:配装|装备)?快照(?:列表|查看)|查看(?:配装|装备)?快照|(?:配装|装备)快照)$/
+  },
+
+  artifactSnapshotDiff: {
+    name: '装备快照对比',
+    desc: '对比装备快照与当前面板，生成装备还原清单',
+    fn: ArtifactSnapshot.diff,
+    rule: /^#(?:原神)?(?:(?:配装|装备)?快照对比|(?:对比|还原)(?:配装|装备)?快照)(?:\s*[\s\S]+)?$/
+  },
+
+  artifactSnapshotDel: {
+    name: '删除装备快照',
+    desc: '删除指定编号或名称的装备快照',
+    fn: ArtifactSnapshot.remove,
+    rule: /^#(?:原神)?(?:删除|移除|清除)(?:全部)?(?:配装|装备)?快照(?:\s*[\s\S]+)?$/
+  },
+
+  artifactSnapshotSave: {
+    name: '保存装备快照',
+    desc: '保存当前面板配装为快照，便于后续对比还原',
+    fn: ArtifactSnapshot.save,
+    rule: /^#(?:原神)?(?:保存|创建|新建)(?:配装|装备)?快照(?:\s+[\s\S]+)?$/
+  },
+
+  artifactSnapshotPanel: {
+    name: '装备快照面板',
+    desc: '查看快照中的角色面板/伤害/圣遗物',
+    fn: ArtifactSnapshot.panel,
+    rule: /^#(?:原神)?(?:配装|装备)?快照(面板|伤害|圣遗物)(?:\s*[\s\S]+)?$/
   },
 
   profileDetail: {
@@ -86,8 +123,8 @@ app.reg({
   profileStat: {
     name: '面板练度统计',
     fn: ProfileStat.stat,
-    rule: /^#(星铁|原神)?(面板|喵喵)?练度统计$/,
-    yzRule: /^#*(我的)*(风|岩|雷|草|水|火|冰)*(武器|角色|练度|五|四|5|4|星)+(汇总|统计|列表)(force|五|四|5|4|星)*[ |0-9]*$/,
+    rule: /^#(星铁|原神)?(面板|喵喵)?练度统计(?:\s+[\s\S]*)?$/,
+    yzRule: /^(?:#*(?:我的)*(?:风|岩|雷|草|水|火|冰)*(?:武器|角色|练度|五|四|5|4|星)+(?:汇总|统计|列表)(?:force|五|四|5|4|星)*[ |0-9]*|#(?:原神)?(?:角色列表|练度(?:统计|汇总|列表))\s+[\s\S]+)$/,
     yzCheck: () => Cfg.get('profileStat', false)
   },
 
@@ -103,6 +140,20 @@ app.reg({
     name: '天赋统计',
     fn: ProfileStat.stat,
     rule: /^#*(我的)?(今日|今天|明日|明天|周.*)?([五四54]星)?(技能|天赋)+(汇总|统计|列表)?[ |0-9]*$/
+  },
+
+  characterFilterHelp: {
+    name: '角色筛选帮助',
+    fn: CharacterList.help,
+    rule: /^#(?:原神|喵喵)?角色筛选(?:帮助|说明)$/
+  },
+
+  characterFilter: {
+    name: '角色筛选列表',
+    fn: CharacterList.render,
+    rule: /^#喵喵角色\s+[\s\S]+$/,
+    yzRule: /^#(?:原神)?角色\s+[\s\S]+$/,
+    yzCheck: () => Cfg.get('avatarList', false)
   },
 
   avatarList: {

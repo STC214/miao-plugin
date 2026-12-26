@@ -2,6 +2,7 @@ import lodash from 'lodash'
 import { getTargetUid } from './ProfileCommon.js'
 import { Common, Data } from '#miao'
 import { Button, ProfileRank, Player, Character } from '#miao.models'
+import ArtifactSnapshot from './ArtifactSnapshot.js'
 
 const ProfileList = {
   /**
@@ -19,12 +20,16 @@ const ProfileList = {
 
     // 数据更新
     let player = Player.create(e)
+    let preSnapshot = (fromMys && player?.isGs) ? ArtifactSnapshot.capturePreRefresh(player) : null
     await player.refreshProfile(2, fromMys)    
 
     if (!player?._update?.length) {
       e._isReplyed || e.reply(['获取角色面板数据失败，请确认角色已在游戏内橱窗展示，并开放了查看详情。设置完毕后请5分钟后再进行请求~', new Button(e).profileList(uid)])
       e._isReplyed = true
     } else {
+      if (preSnapshot) {
+        await ArtifactSnapshot.commitAutoSnapshot(player, preSnapshot)
+      }
       let ret = {}
       lodash.forEach(player._update, (id) => {
         let char = Character.get(id)
@@ -125,10 +130,15 @@ const ProfileList = {
       let profile = profiles[id]
       let char = profile.char
       let tmp = char.getData('id,face,name,abbr,element,star')
+      if (char.displayName !== char.name) {
+        tmp.name = char.displayName
+        tmp.abbr = char.displayName
+      }
       let imgs = char.getImgs(profile.costume)
       tmp.face = imgs.qFace || imgs.face
       tmp.level = profile.level || 1
       tmp.cons = profile.cons
+      tmp.exCons = profile.exCons
       tmp.isNew = 0
       if (newChar[char.name]) {
         tmp.isNew = 1
