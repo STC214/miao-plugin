@@ -333,10 +333,10 @@ export default function (step, staticStep) {
         mastery: step(48 + 24 * 3)
       }
     }, {
-      check: ({ params }) => params.Starsealed_Edict === true,
-      title: '3层「炬中法度」还会使装备者造成的星超导反应伤害的暴击伤害提升[cdmg]%',
+      check: ({ element }) => ['冰', '雷'].includes(element),
+      title: '满buff时，星超导反应的暴击伤害提升[stellarCdmg]%',
       refine: {
-        cdmg: step(12 * 3)
+        stellarCdmg: step(12 * 3)
       }
     }],
   }

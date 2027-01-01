@@ -12,7 +12,7 @@
     <div class="char-name">
       <strong>{{data.sName||data.name}}</strong>
       {{if data.fetter}} <span class="fetter fetter{{data.fetter}}"></span> {{/if}}
-      {{if typeof(data.cons)!=='undefined'}} <span class="cons cons-{{data.cons}}">{{data.cons}}命</span> {{/if}}
+      {{if typeof(data.cons)!=='undefined'}} <span class="cons cons-{{data.cons}} {{data.exCons ? 'has-ex-cons' : ''}}">{{data.cons}}命</span> {{/if}}
     </div>
     <div class="char-lv">
       <span>Uid:{{uid}}</span>
@@ -78,8 +78,7 @@
   </div>
 
   <div class="copyright data-source">
-    数据源：{{ {miao:'喵喵API', 'enka':'Enka.Network', 'mgg':'MiniGG-API', mys:'米游社', 'hutao':'Hutao-Enka', 'homo':'Mihomo'
-    }[data.source]||data.source }} {{data.updateTime}}
+    数据源：{{data.source}} {{data.updateTime}}
   </div>
   {{else}}
   {{if custom}}

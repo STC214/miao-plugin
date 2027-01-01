@@ -2,6 +2,7 @@
 * 此配置文件为系统使用，请勿修改，否则可能无法正常使用
 * 如需自定义配置请复制修改上一级profile_default.js
 * */
+import { buildCustomApiUrl } from '../../models/serv/api/CustomUrl.js'
 
 export const miaoApi = {
   listApi: ({ url, uid, diyCfg, game = 'gs' }) => {
@@ -76,11 +77,30 @@ export const mysPanelHSRApi = {
   }
 }
 
+const buildCustomListApi = ({ url, uid }) => buildCustomApiUrl(url, uid)
+
+export const customGsApi = {
+  url: '',
+  userAgent: 'Miao-Plugin/3.1',
+  listApi: buildCustomListApi
+}
+
+export const customSrApi = {
+  url: '',
+  userAgent: 'Miao-Plugin/3.1',
+  listApi: buildCustomListApi
+}
+
 export const requestInterval = 3
 
 // 自定义面板图（立绘）的默认图库源，如需自定义请复制修改profile_default.js
 export const profileImgSrc = [
   'profile'
 ]
+
+// 圣遗物 OCR 识别服务默认地址，如需自定义请复制修改profile_default.js
+export const ocrApi = {
+  url: ''
+}
 
 export const isSys = true

@@ -4,6 +4,7 @@
 import lodash from 'lodash'
 import { Data, Meta } from '#miao'
 import { Character, ArtifactSet, Avatar, Weapon, Player } from '#miao.models'
+import ProfileStatMod from './ProfileStatMod.js'
 
 // 默认武器
 let defWeapon = {
@@ -79,6 +80,17 @@ const ProfileChange = {
       if (!txt) {
         return true
       }
+
+      // 匹配 +/- 属性变换（如 +30暴击 -10%大攻击），剩余文本继续走换装匹配
+      let statRet = ProfileStatMod.extract(txt)
+      if (statRet.statMods.length) {
+        change.statMods = (change.statMods || []).concat(statRet.statMods)
+        txt = statRet.rest
+        if (!txt) {
+          return true
+        }
+      }
+
       // 匹配圣遗物
       let keyRet = keyReg.exec(txt)
       if (keyRet && keyRet[4]) {
@@ -133,7 +145,9 @@ const ProfileChange = {
         let weaponName = lodash.trim(wRet[7])
         if (/专武/.test(weaponName)) {
           let char = Character.get(weaponName.replace('专武', '') || lodash.trim(regRet[2]).replace(/\d{9,10}/g, ''), ret.char.game)
-          weaponName = `${char.name}专武`
+          // 加强版本（Pro）角色的专武沿用原角色的武器别名
+          let baseName = Character.get(Character.getBaseId(char.id), char.game)?.name || char.name
+          weaponName = `${baseName}专武`
         }
         let weapon = Weapon.get(weaponName, game, ret.char.game)
         if (weapon || weaponName === '武器' || Weapon.isWeaponSet(weaponName)) {
@@ -157,6 +171,13 @@ const ProfileChange = {
         let cons = consRet[1]
         char.cons = Math.max(0, Math.min(6, lodash.isNaN(cons * 1) ? '零一二三四五六满'.split('').indexOf(cons) : cons * 1))
         txt = txt.replace(consRet[0], '')
+      }
+
+      // 奇缘星魂匹配
+      let exConsRet = /(无|没有|关闭)?(奇缘星魂|奇缘)/.exec(txt)
+      if (exConsRet) {
+        char.exCons = exConsRet[1] ? 0 : 1
+        txt = txt.replace(exConsRet[0], '')
       }
 
       // 行迹树匹配
@@ -254,6 +275,7 @@ const ProfileChange = {
       id: char.id,
       level,
       cons: Data.def(dc.cons, source.cons, 0),
+      exCons: Data.def(dc.exCons, source.exCons, 0),
       fetter: source.fetter || 10,
       elem: char.elem || source.char?.elem,
       dataSource: 'change',
@@ -294,9 +316,16 @@ const ProfileChange = {
     let artis = getSource(ds.artis)?.artis?.toJSON() || {}
     for (let idx = 1; idx <= (isGs ? 5 : 6); idx++) {
       if (ds['arti' + idx]) {
-        let source = getSource(ds['arti' + idx])
-        if (source && source.artis && source.artis[idx]) {
-          artis[idx] = lodash.cloneDeep(source.artis[idx])
+        if (ds['arti' + idx].mode === 'raw') {
+          // 直接使用传入的圣遗物数据，不查源面板
+          let raw = lodash.cloneDeep(ds['arti' + idx])
+          delete raw.mode
+          artis[idx] = raw
+        } else {
+          let source = getSource(ds['arti' + idx])
+          if (source && source.artis && source.artis[idx]) {
+            artis[idx] = lodash.cloneDeep(source.artis[idx])
+          }
         }
       }
       let artisIdx = (isGs ? '00111' : '001122')[idx - 1]
@@ -311,6 +340,10 @@ const ProfileChange = {
     }
     ret.setArtis(artis)
     ret.calcAttr()
+    // 应用面板属性加减（+/-）
+    if (ds.statMods?.length) {
+      ProfileStatMod.apply(ret, ds.statMods)
+    }
     return ret
   }
 }

@@ -1,3 +1,5 @@
+import { normalizeCustomUrl } from '../../models/serv/api/CustomUrl.js'
+
 export const cfgSchema = {
   apps: {
     title: 'Yunzai功能（开启使用喵喵版功能）',
@@ -76,6 +78,18 @@ export const cfgSchema = {
         key: '面板替换',
         def: true
       },
+      artifactSnapshot: {
+        title: '装备快照',
+        key: '装备快照',
+        def: true,
+        desc: '原神 #装备快照 系列功能（保存/列表/对比/历史面板），关闭后将禁用全部快照指令与自动快照'
+      },
+      autoSnapshot: {
+        title: '自动留存快照',
+        key: '自动快照',
+        def: true,
+        desc: '执行 #米游社更新面板 且检测到配装变动时，自动留存更新前配装到自动快照（上限5份）'
+      },
       groupRank: {
         title: '群面板排名',
         key: '排名',
@@ -102,16 +116,60 @@ export const cfgSchema = {
         key: '面板服务',
         def: '0',
         type: 'str',
-        input: (n) => /[0-4]{1,3}/.test(n) ? n : '0',
-        desc: '面板服务选择：0:自动，1:喵Api(需具备Token)，2:Enka-API，3:MiniGG-Api，4:Hutao-Enka代理。如设置三位数字则为分服务器设置，按顺序分别为 国服/B服/外服，例如112代表国服B服Miao,国外Enka'
+        input: (n) => {
+          const val = String(n ?? '').trim()
+          return /^[0-5]{1,3}$/.test(val) ? val : '0'
+        },
+        desc: '面板服务选择：0:自动，1:喵Api(需具备Token)，2:Enka-API，3:MiniGG-Api，4:Hutao-Enka代理，5:自定义服务(需配置自定义地址)。如设置三位数字则为分服务器设置，按顺序分别为 国服/B服/外服，例如552代表国服B服自定义,国外Enka'
+      },
+      profileServerName: {
+        title: '原神自定义服务名称',
+        key: '自定义服务名',
+        def: '自定义服务',
+        type: 'str',
+        input: (val) => {
+          const name = String(val ?? '').trim()
+          return !name || name === '默认' ? '自定义服务' : name
+        },
+        desc: '原神自定义面板服务(编号5)的显示名称，留空或输入“默认”则显示“自定义服务”'
+      },
+      profileServerUrl: {
+        title: '原神自定义面板地址',
+        key: '自定义地址',
+        def: '',
+        type: 'str',
+        input: normalizeCustomUrl,
+        desc: '原神自定义面板服务(编号5)的请求地址，填写 UID 前面的 URL（如 https://enka.network/api/uid/ 或带 {uid} 占位符），留空或输入“清除”表示清空'
       },
       srProfileServer: {
         title: '星铁面板服务',
         key: '星铁面板服务',
         def: '0',
         type: 'str',
-        input: (n) => /[0-4]{1,3}/.test(n) ? n : '0',
-        desc: '星铁面板服务选择：0:自动，1:喵Api(需具备Token)，2:Mihomo，3:Avocado(鳄梨)，4:EnkaHSR。如设置三位数字则为分服务器设置，按顺序分别为 国服/B服/外服，例如114代表国服B服Miao,国外Enka'
+        input: (n) => {
+          const val = String(n ?? '').trim()
+          return /^[0-5]{1,3}$/.test(val) ? val : '0'
+        },
+        desc: '星铁面板服务选择：0:自动，1:喵Api(需具备Token)，2:Mihomo，3:Avocado(鳄梨)，4:EnkaHSR，5:自定义服务(需配置星铁自定义地址)。如设置三位数字则为分服务器设置，按顺序分别为 国服/B服/外服，例如554代表国服B服自定义,国外EnkaHSR'
+      },
+      srProfileServerName: {
+        title: '星铁自定义服务名称',
+        key: '星铁自定义服务名',
+        def: '自定义服务',
+        type: 'str',
+        input: (val) => {
+          const name = String(val ?? '').trim()
+          return !name || name === '默认' ? '自定义服务' : name
+        },
+        desc: '星铁自定义面板服务(编号5)的显示名称，留空或输入“默认”则显示“自定义服务”'
+      },
+      srProfileServerUrl: {
+        title: '星铁自定义面板地址',
+        key: '星铁自定义地址',
+        def: '',
+        type: 'str',
+        input: normalizeCustomUrl,
+        desc: '星铁自定义面板服务(编号5)的请求地址，填写 UID 前面的 URL（如 https://api.mihomo.me/sr_info/ 或带 {uid} 占位符），留空或输入“清除”表示清空，自动兼容 Mihomo/EnkaHSR/Avocado/喵Api 格式'
       },
       costumeSplash: {
         title: '使用自定义面板插图',

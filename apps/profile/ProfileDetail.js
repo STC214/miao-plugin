@@ -5,6 +5,7 @@ import { Cfg, Common, Data, Format } from '#miao'
 import { Button, MysApi, ProfileRank, Character, Weapon, Artifact } from '#miao.models'
 
 import ProfileChange from './ProfileChange.js'
+import ProfileOCR from './ProfileOCR.js'
 import { profileArtis } from './ProfileArtis.js'
 import { ProfileWeapon } from './ProfileWeapon.js'
 
@@ -24,6 +25,9 @@ let ProfileDetail = {
     let profileChange = false
     let changeMsg = msg
     let pc = ProfileChange.matchMsg(msg)
+
+    // 圣遗物 OCR 识别：未配置服务地址时不生效
+    await ProfileOCR.applyOCR(pc, e)
 
     if (pc && pc.char && pc.change) {
       if (!Cfg.get('profileChange')) {
@@ -198,7 +202,13 @@ let ProfileDetail = {
     artisDetail.allAttr = allAttr
 
     let artisKeyTitle = Artifact.getArtisKeyTitle(game)
-    let data = profile.getData('name,abbr,cons,level,talent,dataSource,updateTime,imgs,costumeSplash')
+    let snapshotNotice = null
+    if (typeof e._snapshotCompare?.apply === 'function') {
+      snapshotNotice = await e._snapshotCompare.apply({ profile, enemyLv, mode, params, artisDetail, dmgCalc })
+    }
+    let data = profile.getData('name,abbr,cons,exCons,level,talent,dataSource,updateTime,imgs,costumeSplash')
+    // 加强版本（Pro）面板沿用原角色名展示
+    data.name = char.displayName
     if (isSr) {
       let treeData = []
       let treeMap = {}
@@ -252,7 +262,8 @@ let ProfileDetail = {
       bodyClass: `char-${char.name}`,
       mode,
       wCfg,
-      changeProfile: e._profileMsg
+      changeProfile: e._profileMsg,
+      snapshotNotice
     }
     // 渲染图像
     const msgRes = await e.reply([await Common.render('character/profile-detail', renderData, { e, scale: 1.6, retType: 'base64' }), new Button(e).profile(char, uid)])
@@ -285,6 +296,8 @@ let ProfileDetail = {
     if (dmgCalc && dmgCalc.ret) {
       lodash.forEach(dmgCalc.ret, (ds) => {
         if (ds.type !== 'text') {
+          ds._rawDmg = ds.dmg
+          ds._rawAvg = ds.avg
           ds.dmg = Format.comma(ds.dmg, 0)
           ds.avg = Format.comma(ds.avg, 0)
         }
